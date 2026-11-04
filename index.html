@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chess AI & Blunder Coach | Post-Match Analysis</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>♟️</text></svg>">
+</head>
+<body>
+
+  <!-- App Header -->
+  <header class="app-header">
+    <div class="logo-group">
+      <span class="logo-icon">♟️</span>
+      <span class="logo-title">Chess AI Coach</span>
+    </div>
+
+    <div class="header-controls">
+      <!-- AI Difficulty -->
+      <select id="difficulty-select" class="select-input" title="AI Skill Level">
+        <option value="novice">🤖 AI: Novice (~800)</option>
+        <option value="casual">🤖 AI: Casual (~1250)</option>
+        <option value="club" selected>🤖 AI: Club Player (~1650)</option>
+        <option value="master">🤖 AI: Master Coach (~2100+)</option>
+      </select>
+
+      <!-- Player Color -->
+      <select id="color-select" class="select-input" title="Choose Side">
+        <option value="w" selected>Play as White ⚪</option>
+        <option value="b">Play as Black ⚫</option>
+        <option value="random">Random Side 🎲</option>
+      </select>
+
+      <!-- Board Theme -->
+      <select id="theme-select" class="select-input" title="Board Theme">
+        <option value="emerald" selected>Board: Emerald</option>
+        <option value="slate">Board: Slate</option>
+        <option value="walnut">Board: Walnut</option>
+        <option value="neon">Board: Neon</option>
+      </select>
+
+      <!-- Sound Toggle -->
+      <button id="btn-toggle-sound" class="btn-header" title="Toggle Sound Effects">
+        🔊 Sound On
+      </button>
+
+      <!-- Game Review Trigger -->
+      <button id="btn-analyze-now" class="btn-header btn-analyze" title="Run Post-Game Review">
+        📊 Review & Blunders
+      </button>
+    </div>
+  </header>
+
+  <!-- Interactive Practice Banner (Visible when practicing a blunder) -->
+  <div id="practice-banner" class="practice-banner hidden">
+    <div class="flex items-center gap-3">
+      <span class="text-2xl">🧩</span>
+      <div id="practice-prompt">Finding the best move...</div>
+    </div>
+    <button id="btn-exit-practice" class="btn-exit-practice">✕ Exit Practice</button>
+  </div>
+
+  <!-- Main Game Layout -->
+  <main class="main-container">
+
+    <!-- 1. Centipawn Evaluation Bar -->
+    <div class="eval-bar-wrapper" title="Live Engine Evaluation (White vs Black advantage)">
+      <div class="eval-bar-container">
+        <div id="eval-bar-fill" class="eval-bar-fill"></div>
+        <div id="eval-score-text" class="eval-score-text">+0.0</div>
+      </div>
+    </div>
+
+    <!-- 2. Board Column -->
+    <div class="board-column">
+      
+      <!-- Top Player Bar (AI) -->
+      <div class="player-bar">
+        <div class="player-info">
+          <div class="player-avatar">🤖</div>
+          <div>
+            <span id="top-player-name" class="player-name">Stockfish AI</span>
+            <span id="top-player-badge" class="player-badge">Black</span>
+          </div>
+          <div id="white-captured" class="captured-tray"></div>
+          <span id="black-advantage" class="advantage-badge"></span>
+          <span id="ai-thinking" class="hidden text-xs text-blue-400 font-bold ml-2">Calculating...</span>
+        </div>
+        <div id="black-timer" class="player-clock">10:00</div>
+      </div>
+
+      <!-- Chessboard Container -->
+      <div id="chessboard-container"></div>
+
+      <!-- Bottom Player Bar (Human) -->
+      <div class="player-bar">
+        <div class="player-info">
+          <div class="player-avatar">👤</div>
+          <div>
+            <span id="bottom-player-name" class="player-name">You (Human)</span>
+            <span id="bottom-player-badge" class="player-badge">White</span>
+          </div>
+          <div id="black-captured" class="captured-tray"></div>
+          <span id="white-advantage" class="advantage-badge"></span>
+        </div>
+        <div id="white-timer" class="player-clock">10:00</div>
+      </div>
+
+    </div>
+
+    <!-- 3. Move History & Controls Sidebar -->
+    <aside class="sidebar-column">
+      
+      <div class="sidebar-header">
+        <span class="font-bold text-sm">Move History</span>
+        <span id="game-status-badge" class="status-badge status-human">Your Turn</span>
+      </div>
+
+      <!-- Move Notation Table -->
+      <div id="moves-list" class="moves-list"></div>
+
+      <!-- Move Navigation Buttons -->
+      <div class="nav-toolbar">
+        <button id="btn-nav-start" class="btn-nav" title="Start of Game">⏮️</button>
+        <button id="btn-nav-prev" class="btn-nav" title="Previous Move">◀️</button>
+        <button id="btn-nav-next" class="btn-nav" title="Next Move">▶️</button>
+        <button id="btn-nav-end" class="btn-nav" title="Current Live Position">⏭️</button>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="action-controls">
+        <button id="btn-new-game" class="btn-action">
+          ✨ New Game
+        </button>
+        <button id="btn-undo-move" class="btn-action">
+          ↩️ Undo Move
+        </button>
+        <button id="btn-flip-board" class="btn-action">
+          🔄 Flip Board
+        </button>
+        <button id="btn-resign" class="btn-action btn-danger">
+          🏳️ Resign
+        </button>
+      </div>
+
+    </aside>
+
+  </main>
+
+  <!-- Pawn Promotion Modal -->
+  <div id="promotion-modal" class="modal-overlay hidden">
+    <div class="modal-box text-center">
+      <h3 class="text-lg font-bold mb-2">Promote Your Pawn</h3>
+      <p class="text-sm text-gray-400 mb-4">Choose a piece for promotion:</p>
+      <div id="promotion-choices" class="promotion-choices"></div>
+    </div>
+  </div>
+
+  <!-- Game Over Modal -->
+  <div id="game-over-modal" class="modal-overlay hidden">
+    <div class="modal-box text-center">
+      <h2 id="game-over-title" class="text-2xl font-extrabold text-emerald-400 mb-2">Checkmate</h2>
+      <p id="game-over-msg" class="text-gray-300 mb-6">White wins the match!</p>
+      <div class="flex flex-col gap-3">
+        <button id="btn-gameover-review" class="btn-header btn-analyze py-3 justify-center text-base">
+          🔍 Analyze My Blunders & Improve
+        </button>
+        <button id="btn-restart-game" class="btn-action py-2.5 justify-center">
+          🔄 Play Again
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Post-Game Review & Blunder Coach Modal -->
+  <div id="review-modal" class="modal-overlay hidden">
+    <div class="modal-box modal-wide">
+      
+      <div class="modal-header">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🧠</span>
+          <div>
+            <h2 class="text-lg font-bold">Game Review & Blunder Diagnostics</h2>
+            <p class="text-xs text-gray-400">Deep AI analysis of human moves, mistakes, and improvement roadmap</p>
+          </div>
+        </div>
+        <button id="btn-close-review" class="btn-close" title="Close Review">✕</button>
+      </div>
+
+      <!-- Loading State -->
+      <div id="review-loading" class="text-center py-12">
+        <div class="text-3xl mb-3">⚙️</div>
+        <h3 id="review-progress-text" class="text-lg font-semibold text-emerald-400">Analyzing moves with Chess Engine...</h3>
+        <p class="text-sm text-gray-400 mt-1">Calculating centipawn evaluations and tactical motifs...</p>
+        <div class="progress-bar-container">
+          <div id="review-progress-bar" class="progress-bar-fill"></div>
+        </div>
+      </div>
+
+      <!-- Review Content -->
+      <div id="review-content" class="review-content hidden">
+        
+        <!-- Accuracy Scorecards -->
+        <div class="scorecard-grid">
+          <div class="scorecard">
+            <div id="human-acc-score" class="acc-circle">--%</div>
+            <div class="acc-meta">
+              <h4>Your Accuracy</h4>
+              <p>Based on centipawn precision across all your moves</p>
+            </div>
+          </div>
+          <div class="scorecard">
+            <div id="ai-acc-score" class="acc-circle ai-circle">--%</div>
+            <div class="acc-meta">
+              <h4>AI Accuracy</h4>
+              <p>Evaluation consistency of the computer opponent</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Move Breakdown Pills -->
+        <div class="stats-pills">
+          <div class="stat-pill">
+            <span id="cnt-best" class="num text-emerald-400">0</span>
+            <span class="label">Best Moves ⭐</span>
+          </div>
+          <div class="stat-pill">
+            <span id="cnt-inaccuracies" class="num text-yellow-400">0</span>
+            <span class="label">Inaccuracies 🟡</span>
+          </div>
+          <div class="stat-pill">
+            <span id="cnt-mistakes" class="num text-orange-400">0</span>
+            <span class="label">Mistakes 🟠</span>
+          </div>
+          <div class="stat-pill">
+            <span id="cnt-blunders" class="num text-red-400">0</span>
+            <span class="label">Blunders 🔴</span>
+          </div>
+        </div>
+
+        <!-- Coach Summary & Improvement Roadmap -->
+        <div class="coach-takeaway-card">
+          <h3>🎯 Key Areas for Improvement</h3>
+          <p id="coach-weakness-text" class="mb-2 font-medium">Analyzing patterns...</p>
+          <div class="text-xs text-gray-300">
+            <strong>Actionable Focus:</strong>
+            <span id="coach-study-text">Calculate checks and undefended pieces on every turn.</span>
+          </div>
+        </div>
+
+        <!-- Itemized Blunders & Mistakes -->
+        <div class="blunders-section-title">
+          <span>⚠️</span>
+          <span>What You Blundered & How to Improve</span>
+        </div>
+
+        <div id="blunders-list" class="blunders-list">
+          <!-- Populated dynamically with blunder breakdown cards -->
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/chess.js"></script>
+  <script src="js/pieces.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/coach.js"></script>
+  <script src="js/board.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>

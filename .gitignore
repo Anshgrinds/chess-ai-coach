@@ -1,0 +1,6 @@
+# Dependencies and OS artifacts
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
