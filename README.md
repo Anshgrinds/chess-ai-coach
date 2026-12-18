@@ -1,5 +1,11 @@
 # ♟️ Chess AI & Post-Game Blunder Coach
 
+[![Live Demo](https://img.shields.io/badge/Play%20Live-GitHub%20Pages-10b981?logo=githubpages&logoColor=white)](https://anshgrinds.github.io/chess-ai-coach/)
+[![JavaScript](https://img.shields.io/badge/Vanilla-JS%20%2F%20HTML5%20%2F%20CSS3-f7df1e?logo=javascript&logoColor=black)](index.html)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+![Chess AI Coach Board and Evaluation Bar](docs/preview.png)
+
 A modern, full-featured web-based Chess application featuring a Human vs AI opponent engine and a post-game tactical analysis system. It inspects all human moves, classifies inaccuracies, mistakes, and blunders, explains in plain English why they were wrong, shows what the engine recommended instead, and gives actionable tips on how to improve.
 
 ---
@@ -47,8 +53,16 @@ Triggered automatically when the game concludes (Checkmate, Stalemate, Resignati
 
 ## 🚀 How to Run
 
-1. Open `index.html` in Brave Browser:
-   ```powershell
-   Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{CommandLine = '"C:\Program Files\BraveSoftware\Brave-Browser\Application\brave.exe" "C:\Users\LEGION\Documents\Ai\chess-ai-coach\index.html"'}
-   ```
-2. Or double-click `index.html` to open in your default browser.
+### Play Online
+Open the live deployment directly in your browser: **[anshgrinds.github.io/chess-ai-coach](https://anshgrinds.github.io/chess-ai-coach/)**
+
+### Run Locally
+Zero build step or dependencies required — serve with any static HTTP server or open `index.html`:
+
+```bash
+git clone https://github.com/Anshgrinds/chess-ai-coach.git
+cd chess-ai-coach
+python -m http.server 8000
+```
+
+Then visit `http://localhost:8000`.
